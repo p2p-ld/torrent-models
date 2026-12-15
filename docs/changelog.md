@@ -4,7 +4,7 @@
 
 ### v0.7.2
 
-**Breaking**
+**Fixed**
 
 - A torrent with a path that would lead out of the directory it's downloaded to is invalid,
   so it's refused when it's loaded rather than when its files are read or written.
