@@ -9,7 +9,7 @@ import pytest
 from torrent_models import BLOCK_SIZE, KiB, Torrent, TorrentCreate, TorrentVersion
 from torrent_models.const import EXCLUDE_FILES
 from torrent_models.hashing.v1 import sort_v1
-from torrent_models.types.v1 import V1PieceRange
+from torrent_models.types.v1 import FileItem, V1PieceRange
 from torrent_models.types.v2 import V2PieceRange
 
 from .conftest import DATA_DIR
@@ -356,8 +356,12 @@ def test_check_changed_or_missing(tmp_path: Path, version: TorrentVersion):
 
 
 def test_check_refuses_paths_outside_root(tmp_path: Path):
-    """A torrent whose paths lead out of the download directory can't read what's there"""
-    files = [{"path": ["..", "..", "escape"], "length": 10}, {"path": ["b"], "length": 10}]
+    """
+    A torrent whose paths lead out of the download directory can't read what's there,
+    if one gets past being refused when it's loaded
+    """
+    escaping = FileItem.model_construct(path=["..", "..", "escape"], length=10)
+    files = [escaping, {"path": ["b"], "length": 10}]
     info = {"name": "t", "piece length": 32 * KiB, "pieces": bytes(20), "files": files}
     torrent = Torrent.model_validate({"info": info})
     (tmp_path / "escape").write_bytes(bytes(10))

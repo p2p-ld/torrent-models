@@ -15,7 +15,7 @@ else:
 
 from torrent_models.base import ConfiguredBase
 from torrent_models.types import str_keys
-from torrent_models.types.common import FileLength
+from torrent_models.types.common import FileLength, FilePart
 from torrent_models.types.serdes import ByteStr
 from torrent_models.types.v1 import FileItem, Pieces, V1PieceLength
 from torrent_models.types.v2 import FileTree, FileTreeItem, FileTreeType, V2PieceLength
@@ -25,7 +25,7 @@ from torrent_models.types.validation import LoadLimits
 class InfoDictRoot(ConfiguredBase):
     """Fields shared by v1 and v2 infodicts"""
 
-    name: ByteStr | None = None
+    name: FilePart | None = None
     source: ByteStr | None = None
 
     _total_length: int | None = None
@@ -189,7 +189,7 @@ class InfoDictV1Base(InfoDictRoot):
 class InfoDictV1(InfoDictV1Base):
     """An infodict from a valid V1 torrent"""
 
-    name: ByteStr
+    name: FilePart
     pieces: Pieces
     piece_length: V1PieceLength = Field(alias="piece length")
 
@@ -269,7 +269,7 @@ class InfoDictV2Base(InfoDictRoot):
 class InfoDictV2(InfoDictV2Base):
     """An infodict from a valid V2 torrent"""
 
-    name: ByteStr
+    name: FilePart
     piece_length: V2PieceLength = Field(alias="piece length")
     file_tree: FileTreeType = Field(alias="file tree", exclude=False)
 
@@ -297,7 +297,7 @@ class InfoDictHybridCreate(InfoDictV1Create, InfoDictV2Create):
         """hybrids can have any additional fields"""
         return self
 
-    name: ByteStr | None = None
+    name: FilePart | None = None
     piece_length: V1PieceLength | V2PieceLength | None = Field(None, alias="piece length")
 
 

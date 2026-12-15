@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Callable, NotRequired, TypedDict, cast
 from typing import Literal as L
 
-from pydantic import AfterValidator, BaseModel, BeforeValidator, WrapSerializer
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, WrapSerializer
 from pydantic_core.core_schema import SerializationInfo
 
 from torrent_models.compat import get_size
@@ -26,6 +26,7 @@ from torrent_models.types.common import (
     _divisible_by_16kib,
     _power_of_two,
     _read_range,
+    _within_root,
     webseed_url,
 )
 
@@ -65,6 +66,12 @@ def _sort_keys(value: dict) -> dict:
     return res
 
 
+def _key_within_root(key: bytes) -> bytes:
+    """A directory or file name in a file tree, see :func:`._within_root`"""
+    _within_root(key.decode("utf-8"))
+    return key
+
+
 PieceLayerItem = Annotated[
     list[SHA256Hash], BeforeValidator(_validate_v2_hash), WrapSerializer(_serialize_v2_hash)
 ]
@@ -72,7 +79,13 @@ PieceLayersType = dict[SHA256Hash, PieceLayerItem]
 FileTreeItem = TypedDict(
     "FileTreeItem", {"length": FileLength, "pieces root": NotRequired[SHA256Hash]}
 )
-type _FileTreeType = 'dict[bytes, dict[L[""], FileTreeItem] | _FileTreeType]'
+type FileTreeKey = Annotated[bytes, AfterValidator(_key_within_root)]
+# a file entry is tried first, and taken when it fits, rather than each entry also being
+# tried as a directory, as pydantic's default union does to find the best fit
+type _FileTreeType = (
+    'dict[FileTreeKey, Annotated[dict[L[""], FileTreeItem] | _FileTreeType, '
+    'Field(union_mode="left_to_right")]]'
+)
 type FileTreeType = Annotated[_FileTreeType, AfterValidator(_sort_keys)]
 
 
