@@ -28,10 +28,21 @@ class TorrentVersion(StrEnum):
     hybrid = "hybrid"
 
 
+def _within_root(part: str) -> str:
+    """
+    A part of a path in a torrent can't take the path out of the directory the torrent is
+    downloaded to: it can't be ``..``, or hold a ``/``, which would let it hold ``..``
+    or start an absolute path
+    """
+    if part == ".." or "/" in part:
+        raise ValueError(f"{part!r} would take a path out of the torrent's directory")
+    return part
+
+
 type FileName = ByteStr
 """Placeholder in case specific validation is needed for filenames"""
-type FilePart = ByteStr
-"""Placeholder in case specific validation is needed for filenames"""
+type FilePart = Annotated[ByteStr, AfterValidator(_within_root)]
+"""One part of a path in a torrent, like a directory or file name, see :func:`._within_root`"""
 
 
 def _serialize_hash(value: bytes, info: SerializationInfo) -> bytes | str:
