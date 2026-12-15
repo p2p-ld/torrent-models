@@ -82,10 +82,10 @@ FileTreeItem = TypedDict(
 type FileTreeKey = Annotated[bytes, AfterValidator(_key_within_root)]
 # a file entry is tried first, and taken when it fits, rather than each entry also being
 # tried as a directory, as pydantic's default union does to find the best fit
-type _FileTreeType = (
-    'dict[FileTreeKey, Annotated[dict[L[""], FileTreeItem] | _FileTreeType, '
-    'Field(union_mode="left_to_right")]]'
-)
+type _FileTreeEntry = Annotated[
+    dict[L[""], FileTreeItem] | _FileTreeType, Field(union_mode="left_to_right")
+]
+type _FileTreeType = dict[FileTreeKey, _FileTreeEntry]
 type FileTreeType = Annotated[_FileTreeType, AfterValidator(_sort_keys)]
 
 

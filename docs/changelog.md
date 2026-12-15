@@ -11,6 +11,11 @@
   No part of a path can be `..` or contain a `/`, in v1 file paths, v2 file trees,
   or the torrent's name. Parts like `.` and `a..b` stay inside the directory, and are fine.
 
+**Performance**
+
+- Each file in a v2 file tree is validated once, as a file, rather than also being tried
+  as a directory.
+
 ### v0.7.1
 
 **Mildly Breaking To The Point Of Not Actually Being Breaking**
